@@ -1,0 +1,21 @@
+erDiagram
+    COMPANY ||--o{ SALE_ORDER : sells
+    COMPANY ||--o{ PURCHASE_ORDER : buys
+    COMPANY ||--o{ DEPLOYMENT_FUNCTION : "deployed as"
+    DEALER ||--o{ SALE_ORDER : places
+    SUPPLIER ||--o{ PURCHASE_ORDER : fulfils
+    CAMPAIGN ||--o{ LEAD : generates
+    LEAD ||--o| SALE_ORDER : "converts to"
+    SALE_ORDER ||--|{ VEHICLE_MODEL : orders
+    VEHICLE_MODEL ||--|| BOM : "built by"
+    BOM ||--|{ PART : "consists of"
+    BOM ||--|{ OPERATION : "routed through"
+    OPERATION }o--|| PRODUCTION_LINE : "runs on"
+    PURCHASE_ORDER ||--|{ PART : supplies
+    MANUFACTURING_ORDER }o--|| BOM : uses
+    MANUFACTURING_ORDER ||--|| VIN : "produces"
+    VIN ||--|| QUALITY_INSPECTION : "EOL checked"
+    VIN }o--o| DELIVERY : "shipped in"
+    SALE_ORDER ||--o{ DELIVERY : fulfilled
+    SALE_ORDER ||--o{ INVOICE : billed
+    INVOICE ||--o{ PAYMENT : "paid by"

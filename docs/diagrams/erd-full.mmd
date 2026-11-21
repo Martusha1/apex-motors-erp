@@ -1,0 +1,194 @@
+erDiagram
+    %% Apex Motors Automotive ERP - entity relationship diagram
+    %% Odoo standard models + custom automotive_mfg models (marked CUSTOM)
+
+    RES_COMPANY ||--o{ STOCK_WAREHOUSE : owns
+    RES_COMPANY ||--o{ AUTOMOTIVE_DEPLOYMENT_FUNCTION : "deployment map"
+    RES_COMPANY ||--o{ SALE_ORDER : sells
+    RES_COMPANY ||--o{ PURCHASE_ORDER : buys
+    RES_COMPANY ||--o{ ACCOUNT_MOVE : books
+
+    RES_PARTNER ||--o{ SALE_ORDER : "dealer / customer"
+    RES_PARTNER ||--o{ PURCHASE_ORDER : supplier
+    RES_PARTNER ||--o{ PRODUCT_SUPPLIERINFO : "vendor price"
+    RES_PARTNER ||--o{ CRM_LEAD : prospect
+    RES_PARTNER ||--o{ ACCOUNT_MOVE : "invoice partner"
+
+    PRODUCT_TEMPLATE ||--|{ PRODUCT_PRODUCT : variants
+    PRODUCT_TEMPLATE ||--o{ PRODUCT_SUPPLIERINFO : "sourced from"
+    PRODUCT_TEMPLATE ||--o| MRP_BOM : "built by"
+    MRP_BOM ||--|{ MRP_BOM_LINE : components
+    MRP_BOM ||--o{ MRP_ROUTING_WORKCENTER : operations
+    MRP_BOM_LINE }o--|| PRODUCT_PRODUCT : component
+    MRP_ROUTING_WORKCENTER }o--|| MRP_WORKCENTER : "runs on line"
+    MRP_WORKCENTER ||--o{ MAINTENANCE_EQUIPMENT : "plant assets"
+    MAINTENANCE_EQUIPMENT ||--o{ MAINTENANCE_REQUEST : maintained
+
+    MRP_PRODUCTION }o--|| MRP_BOM : uses
+    MRP_PRODUCTION }o--|| PRODUCT_PRODUCT : produces
+    MRP_PRODUCTION ||--o{ MRP_WORKORDER : "work orders"
+    MRP_WORKORDER }o--|| MRP_WORKCENTER : "executed at"
+    MRP_PRODUCTION ||--o{ STOCK_MOVE : "consumes / produces"
+    MRP_PRODUCTION |o--o| STOCK_LOT : "VIN produced"
+    MRP_PRODUCTION ||--o{ AUTOMOTIVE_QUALITY_INSPECTION : "EOL inspection"
+    STOCK_LOT ||--o{ AUTOMOTIVE_QUALITY_INSPECTION : inspected
+    AUTOMOTIVE_QUALITY_INSPECTION ||--|{ AUTOMOTIVE_QUALITY_CHECK_LINE : checkpoints
+
+    STOCK_WAREHOUSE ||--o{ STOCK_WAREHOUSE_ORDERPOINT : "reorder rules"
+    STOCK_WAREHOUSE_ORDERPOINT }o--|| PRODUCT_PRODUCT : replenishes
+    STOCK_PICKING ||--|{ STOCK_MOVE : moves
+    STOCK_MOVE ||--o{ STOCK_MOVE_LINE : "detailed by"
+    STOCK_MOVE_LINE }o--o| STOCK_LOT : "VIN / lot"
+    STOCK_QUANT }o--|| PRODUCT_PRODUCT : "on hand"
+
+    SALE_ORDER ||--|{ SALE_ORDER_LINE : lines
+    SALE_ORDER_LINE }o--|| PRODUCT_PRODUCT : vehicle
+    SALE_ORDER ||--o{ STOCK_PICKING : delivery
+    SALE_ORDER ||--o{ ACCOUNT_MOVE : "customer invoice"
+    PURCHASE_ORDER ||--|{ PURCHASE_ORDER_LINE : lines
+    PURCHASE_ORDER_LINE }o--|| PRODUCT_PRODUCT : part
+    PURCHASE_ORDER ||--o{ STOCK_PICKING : receipt
+    PURCHASE_ORDER ||--o{ ACCOUNT_MOVE : "vendor bill"
+    ACCOUNT_MOVE ||--|{ ACCOUNT_MOVE_LINE : "journal items"
+    ACCOUNT_PAYMENT }o--o{ ACCOUNT_MOVE : reconciles
+
+    UTM_CAMPAIGN ||--o{ CRM_LEAD : generates
+    UTM_CAMPAIGN ||--o{ MAILING_MAILING : "email campaign"
+    MAILING_MAILING }o--o{ MAILING_LIST : "sent to"
+    MAILING_LIST }o--o{ MAILING_CONTACT : members
+    CRM_LEAD ||--o{ SALE_ORDER : "converted to quotation"
+
+    AUTOMOTIVE_PLANT_VEHICLE_STATUS }o..|| STOCK_LOT : "cloud replica of VIN (sync)"
+    AUTOMOTIVE_INTEGRATION_LOG }o..o| SALE_ORDER : "DMS order / demand sync"
+
+    RES_COMPANY {
+        int id PK
+        string name
+        many2one currency_id FK
+        selection auto_entity_role "CUSTOM hq | plant | sales"
+        selection auto_region "CUSTOM emea | americas | apac"
+    }
+    AUTOMOTIVE_DEPLOYMENT_FUNCTION {
+        int id PK "CUSTOM"
+        many2one company_id FK
+        selection function "production..marketing"
+        selection deployment "on_premise | cloud"
+        string system
+        selection integration "master | sync_up | sync_down | bidirectional"
+        string sync_frequency
+    }
+    PRODUCT_TEMPLATE {
+        int id PK
+        string name
+        string default_code
+        float list_price
+        float standard_price "BOM roll-up cost"
+        selection tracking "serial for vehicles"
+        selection auto_part_type "CUSTOM vehicle | subassembly | component | raw"
+        selection auto_system "CUSTOM body | paint | powertrain ..."
+        string oem_part_number "CUSTOM"
+        selection vehicle_segment "CUSTOM"
+        selection fuel_type "CUSTOM"
+        int engine_power_kw "CUSTOM"
+        int model_year "CUSTOM"
+    }
+    MRP_BOM {
+        int id PK
+        many2one product_tmpl_id FK
+        float product_qty
+        string code
+    }
+    MRP_BOM_LINE {
+        int id PK
+        many2one bom_id FK
+        many2one product_id FK
+        float product_qty
+    }
+    MRP_WORKCENTER {
+        int id PK
+        string name "Press, Body, Paint, PWT, Final, EOL"
+        string code
+        float costs_hour
+        float default_capacity
+    }
+    MRP_PRODUCTION {
+        int id PK
+        string name "WH/MO/xxxxx"
+        many2one product_id FK
+        many2one bom_id FK
+        many2one lot_producing_id FK "VIN"
+        selection state
+        datetime date_finished
+    }
+    STOCK_LOT {
+        int id PK
+        string name "17-char VIN"
+        many2one product_id FK
+        many2one company_id FK
+    }
+    AUTOMOTIVE_QUALITY_INSPECTION {
+        int id PK "CUSTOM"
+        string name "EOL/YYYY/nnnn"
+        many2one production_id FK
+        many2one product_id FK
+        many2one lot_id FK "VIN"
+        many2one inspector_id FK
+        selection state "draft | in_progress | passed | failed"
+        float pass_rate
+        int failed_count
+    }
+    AUTOMOTIVE_QUALITY_CHECK_LINE {
+        int id PK "CUSTOM"
+        many2one inspection_id FK
+        selection category "body | paint | electrical ..."
+        string name
+        selection result "pending | pass | fail"
+        string measurement
+    }
+    SALE_ORDER {
+        int id PK
+        string name
+        many2one partner_id FK
+        many2one company_id FK
+        many2one opportunity_id FK
+        many2one campaign_id FK
+        selection state
+        monetary amount_total
+    }
+    PURCHASE_ORDER {
+        int id PK
+        string name
+        many2one partner_id FK
+        many2one company_id FK
+        selection state
+    }
+    ACCOUNT_MOVE {
+        int id PK
+        string name
+        selection move_type "out_invoice | in_invoice | entry"
+        selection payment_state
+        monetary amount_total
+    }
+    CRM_LEAD {
+        int id PK
+        string name
+        selection type "lead | opportunity"
+        many2one stage_id FK
+        many2one campaign_id FK
+        monetary expected_revenue
+    }
+    AUTOMOTIVE_PLANT_VEHICLE_STATUS {
+        int id PK "CUSTOM cloud side"
+        string vin
+        string plant
+        selection quality_status
+        string vehicle_status
+        datetime last_sync
+    }
+    AUTOMOTIVE_INTEGRATION_LOG {
+        int id PK "CUSTOM"
+        selection direction "inbound | outbound"
+        selection channel "hybrid_sync | dms | edi | bank | bi"
+        string external_ref
+        text payload "JSON"
+    }
