@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_automotive" model="ir.ui.view">
+        <field name="name">product.template.form.automotive</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_vins" type="object" class="oe_stat_button" icon="fa-car"
+                        invisible="auto_part_type != 'vehicle'">
+                    <field name="vin_count" widget="statinfo" string="VINs Built"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Automotive" name="automotive">
+                    <group>
+                        <group string="Classification">
+                            <field name="auto_part_type"/>
+                            <field name="auto_system"/>
+                            <field name="oem_part_number"/>
+                        </group>
+                        <group string="Vehicle Specification" invisible="auto_part_type != 'vehicle'">
+                            <field name="vehicle_segment"/>
+                            <field name="fuel_type"/>
+                            <field name="engine_power_kw"/>
+                            <field name="model_year"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_automotive" model="ir.ui.view">
+        <field name="name">product.template.list.automotive</field>
+        <field name="model">product.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="oem_part_number"/>
+                <field name="name"/>
+                <field name="auto_part_type"/>
+                <field name="auto_system"/>
+                <field name="list_price" optional="show"/>
+                <field name="standard_price" optional="show"/>
+                <field name="qty_available" string="On Hand"/>
+                <field name="virtual_available" string="Forecasted" optional="show"/>
+                <field name="uom_id" groups="uom.group_uom" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="product_template_search_automotive" model="ir.ui.view">
+        <field name="name">product.template.search.automotive</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="oem_part_number"/>
+                <separator/>
+                <filter name="auto_vehicle" string="Vehicles" domain="[('auto_part_type', '=', 'vehicle')]"/>
+                <filter name="auto_sub" string="Sub-assemblies" domain="[('auto_part_type', '=', 'subassembly')]"/>
+                <filter name="auto_comp" string="Components &amp; Raw Materials"
+                        domain="[('auto_part_type', 'in', ('component', 'raw'))]"/>
+                <filter name="group_auto_system" string="Vehicle System" context="{'group_by': 'auto_system'}"/>
+                <filter name="group_auto_type" string="Item Type" context="{'group_by': 'auto_part_type'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_vehicle_models" model="ir.actions.act_window">
+        <field name="name">Vehicle Models</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('auto_part_type', '=', 'vehicle')]</field>
+        <field name="context">{'default_auto_part_type': 'vehicle', 'default_is_storable': True,
+                               'default_tracking': 'serial', 'default_auto_system': 'vehicle'}</field>
+    </record>
+
+    <record id="action_auto_parts" model="ir.actions.act_window">
+        <field name="name">Parts &amp; Sub-assemblies</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="product_template_list_automotive"/>
+        <field name="domain">[('auto_part_type', 'in', ('subassembly', 'component', 'raw'))]</field>
+        <field name="context">{'default_auto_part_type': 'component', 'default_is_storable': True,
+                               'search_default_group_auto_system': 1}</field>
+    </record>
+
+    <record id="action_vehicle_registry" model="ir.actions.act_window">
+        <field name="name">Vehicle Registry (VIN)</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('product_id.auto_part_type', '=', 'vehicle')]</field>
+        <field name="context">{'search_default_group_by_product': 1}</field>
+    </record>
+</odoo>

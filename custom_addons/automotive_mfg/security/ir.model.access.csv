@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_qi_user,qi.user,model_automotive_quality_inspection,mrp.group_mrp_user,1,1,1,0
+access_qi_manager,qi.manager,model_automotive_quality_inspection,mrp.group_mrp_manager,1,1,1,1
+access_qcl_user,qcl.user,model_automotive_quality_check_line,mrp.group_mrp_user,1,1,1,1
+access_qi_stock,qi.stock,model_automotive_quality_inspection,stock.group_stock_user,1,0,0,0
+access_qcl_stock,qcl.stock,model_automotive_quality_check_line,stock.group_stock_user,1,0,0,0
+access_deploy_user,deploy.user,model_automotive_deployment_function,base.group_user,1,0,0,0
+access_deploy_admin,deploy.admin,model_automotive_deployment_function,base.group_system,1,1,1,1
+access_intlog_user,intlog.user,model_automotive_integration_log,base.group_user,1,0,0,0
+access_intlog_admin,intlog.admin,model_automotive_integration_log,base.group_system,1,1,1,1
+access_plantstatus_user,plantstatus.user,model_automotive_plant_vehicle_status,base.group_user,1,0,0,0
+access_plantstatus_mrp,plantstatus.mrp,model_automotive_plant_vehicle_status,mrp.group_mrp_manager,1,1,1,0
+access_plantstatus_admin,plantstatus.admin,model_automotive_plant_vehicle_status,base.group_system,1,1,1,1
