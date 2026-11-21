@@ -1,0 +1,9 @@
+[options]
+; Local development config - change admin_passwd before exposing the server on a network.
+admin_passwd = change-me-master-password
+db_host = False
+db_port = False
+addons_path = __ROOT__/odoo/addons,__ROOT__/custom_addons
+http_port = 8069
+without_demo = all
+data_dir = __ROOT__/.odoo-data

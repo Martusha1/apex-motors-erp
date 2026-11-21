@@ -1,0 +1,21 @@
+# Generated locally by setup.sh
+/odoo/
+/.venv/
+/.odoo-data/
+odoo.conf
+
+# Secrets
+integrations/hybrid_sync/sync.ini
+*.key
+.env
+
+# Python / OS / editors
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# Office lock files
+~$*
