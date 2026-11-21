@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Finance: cost roll-up and margin per vehicle model -->
+    <record id="product_template_list_vehicle_costing" model="ir.ui.view">
+        <field name="name">product.template.list.vehicle.costing</field>
+        <field name="model">product.template</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="fuel_type"/>
+                <field name="list_price" string="Dealer Price"/>
+                <field name="standard_price" string="Manufacturing Cost (BOM roll-up)"/>
+                <field name="unit_margin" sum="Total"/>
+                <field name="margin_percent" digits="[16, 1]"/>
+                <field name="vin_count"/>
+                <field name="sales_count" string="Units Sold" optional="show"/>
+                <button name="button_bom_cost" type="object" string="Recompute Cost" icon="fa-refresh"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_vehicle_costing" model="ir.actions.act_window">
+        <field name="name">Vehicle Cost &amp; Margin</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="product_template_list_vehicle_costing"/>
+        <field name="domain">[('auto_part_type', 'in', ('vehicle', 'subassembly'))]</field>
+        <field name="context">{'search_default_group_auto_type': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_deployment_function_list" model="ir.ui.view">
+        <field name="name">automotive.deployment.function.list</field>
+        <field name="model">automotive.deployment.function</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-info="deployment == 'cloud'" decoration-warning="deployment == 'on_premise'">
+                <field name="company_id"/>
+                <field name="region"/>
+                <field name="function"/>
+                <field name="deployment" widget="badge" decoration-info="deployment == 'cloud'"
+                       decoration-warning="deployment == 'on_premise'"/>
+                <field name="system"/>
+                <field name="odoo_apps" optional="show"/>
+                <field name="integration"/>
+                <field name="sync_frequency" optional="show"/>
+                <field name="rationale" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_deployment_function_pivot" model="ir.ui.view">
+        <field name="name">automotive.deployment.function.pivot</field>
+        <field name="model">automotive.deployment.function</field>
+        <field name="arch" type="xml">
+            <pivot string="Hybrid Deployment Matrix">
+                <field name="company_id" type="row"/>
+                <field name="function" type="col"/>
+                <field name="deployment" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_deployment_function_search" model="ir.ui.view">
+        <field name="name">automotive.deployment.function.search</field>
+        <field name="model">automotive.deployment.function</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <filter name="onprem" string="On-Premise" domain="[('deployment', '=', 'on_premise')]"/>
+                <filter name="cloud" string="Cloud" domain="[('deployment', '=', 'cloud')]"/>
+                <filter name="group_company" string="Legal Entity" context="{'group_by': 'company_id'}"/>
+                <filter name="group_deployment" string="Deployment" context="{'group_by': 'deployment'}"/>
+                <filter name="group_function" string="Function" context="{'group_by': 'function'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_deployment_map" model="ir.actions.act_window">
+        <field name="name">Hybrid Deployment Map</field>
+        <field name="res_model">automotive.deployment.function</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_group_company': 1}</field>
+    </record>
+
+    <record id="view_company_form_automotive" model="ir.ui.view">
+        <field name="name">res.company.form.automotive</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Global Enterprise" name="automotive_enterprise">
+                    <group>
+                        <field name="auto_entity_role"/>
+                        <field name="auto_region"/>
+                    </group>
+                    <field name="deployment_function_ids">
+                        <list editable="bottom">
+                            <field name="function"/>
+                            <field name="deployment"/>
+                            <field name="system"/>
+                            <field name="integration"/>
+                            <field name="sync_frequency"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_group_entities" model="ir.actions.act_window">
+        <field name="name">Legal Entities</field>
+        <field name="res_model">res.company</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
