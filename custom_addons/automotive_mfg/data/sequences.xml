@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 17-char VIN: WMI (WAP) + VDS (X1MFG0) + year code T (2026) + plant S + 6-digit serial -->
+        <record id="seq_vin" model="ir.sequence">
+            <field name="name">Vehicle Identification Number</field>
+            <field name="code">automotive.vin</field>
+            <field name="prefix">WAPX1MFG0TS</field>
+            <field name="padding">6</field>
+            <field name="number_next">100001</field>
+        </record>
+        <record id="seq_quality_inspection" model="ir.sequence">
+            <field name="name">Vehicle Quality Inspection</field>
+            <field name="code">automotive.quality.inspection</field>
+            <field name="prefix">EOL/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

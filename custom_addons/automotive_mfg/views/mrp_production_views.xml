@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_form_automotive" model="ir.ui.view">
+        <field name="name">mrp.production.form.automotive</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="is_vehicle" invisible="1"/>
+                <button name="action_view_inspections" type="object" class="oe_stat_button"
+                        icon="fa-check-square-o" invisible="not is_vehicle">
+                    <field name="inspection_count" widget="statinfo" string="EOL Inspection"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

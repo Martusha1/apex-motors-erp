@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_quality_inspection_list" model="ir.ui.view">
+        <field name="name">automotive.quality.inspection.list</field>
+        <field name="model">automotive.quality.inspection</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'passed'" decoration-danger="state == 'failed'"
+                  decoration-info="state == 'in_progress'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="production_id"/>
+                <field name="inspector_id" widget="many2one_avatar_user"/>
+                <field name="pass_rate" widget="progressbar"/>
+                <field name="failed_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'passed'"
+                       decoration-danger="state == 'failed'" decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_quality_inspection_form" model="ir.ui.view">
+        <field name="name">automotive.quality.inspection.form</field>
+        <field name="model">automotive.quality.inspection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start Inspection" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_pass_all" type="object" string="Mark Pending as Pass"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_validate" type="object" string="Validate" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_reset" type="object" string="Reset to Draft"
+                            invisible="state not in ('passed', 'failed')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,passed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Passed" bg_color="text-bg-success" invisible="state != 'passed'"/>
+                    <widget name="web_ribbon" title="Failed" bg_color="text-bg-danger" invisible="state != 'failed'"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="production_id"/>
+                            <field name="lot_id" readonly="production_id"/>
+                            <field name="production_id" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="inspector_id"/>
+                            <field name="date"/>
+                            <field name="pass_rate" widget="progressbar"/>
+                            <field name="failed_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="EOL Checklist" name="checklist">
+                            <field name="line_ids" readonly="state in ('passed', 'failed')">
+                                <list editable="bottom" decoration-success="result == 'pass'"
+                                      decoration-danger="result == 'fail'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="category"/>
+                                    <field name="name"/>
+                                    <field name="measurement"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'pass'"
+                                           decoration-danger="result == 'fail'"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_quality_inspection_search" model="ir.ui.view">
+        <field name="name">automotive.quality.inspection.search</field>
+        <field name="model">automotive.quality.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="lot_id"/>
+                <field name="product_id"/>
+                <filter name="todo" string="To Do" domain="[('state', 'in', ('draft', 'in_progress'))]"/>
+                <filter name="passed" string="Passed" domain="[('state', '=', 'passed')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_product" string="Vehicle Model" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_quality_inspection_graph" model="ir.ui.view">
+        <field name="name">automotive.quality.inspection.graph</field>
+        <field name="model">automotive.quality.inspection</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="product_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_quality_inspection" model="ir.actions.act_window">
+        <field name="name">Quality Inspections</field>
+        <field name="res_model">automotive.quality.inspection</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No inspections yet</p>
+            <p>An end-of-line inspection is created automatically each time a vehicle manufacturing order is completed.</p>
+        </field>
+    </record>
+</odoo>
