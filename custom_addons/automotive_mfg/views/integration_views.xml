@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_integration_log_list" model="ir.ui.view">
+        <field name="name">automotive.integration.log.list</field>
+        <field name="model">automotive.integration.log</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'error'">
+                <field name="create_date" string="Received"/>
+                <field name="direction" widget="badge"/>
+                <field name="channel"/>
+                <field name="record_type"/>
+                <field name="external_ref"/>
+                <field name="source_instance"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_integration_log_form" model="ir.ui.view">
+        <field name="name">automotive.integration.log.form</field>
+        <field name="model">automotive.integration.log</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <h1><field name="name" readonly="1"/></h1>
+                    <group>
+                        <group><field name="direction"/><field name="channel"/><field name="record_type"/></group>
+                        <group><field name="external_ref"/><field name="source_instance"/><field name="state"/></group>
+                    </group>
+                    <field name="payload" widget="code" options="{'mode': 'json'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_integration_log" model="ir.actions.act_window">
+        <field name="name">Integration Log</field>
+        <field name="res_model">automotive.integration.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_plant_status_list" model="ir.ui.view">
+        <field name="name">automotive.plant.vehicle.status.list</field>
+        <field name="model">automotive.plant.vehicle.status</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="quality_status == 'failed'" decoration-success="quality_status == 'passed'">
+                <field name="vin"/>
+                <field name="plant"/>
+                <field name="model_name"/>
+                <field name="built_on"/>
+                <field name="quality_status" widget="badge"/>
+                <field name="vehicle_status"/>
+                <field name="last_sync"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_plant_status" model="ir.actions.act_window">
+        <field name="name">Plant Vehicle Status (Synced)</field>
+        <field name="res_model">automotive.plant.vehicle.status</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing synced yet</p>
+            <p>Run integrations/hybrid_sync/plant_to_cloud_sync.py to push VIN and quality status from the plant.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_auto_integrations" name="Integration Log" parent="menu_auto_enterprise"
+              action="action_integration_log" sequence="3"/>
+    <menuitem id="menu_auto_plant_status" name="Plant Vehicle Status (Synced)" parent="menu_auto_enterprise"
+              action="action_plant_status" sequence="4"/>
+</odoo>
