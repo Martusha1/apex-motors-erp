@@ -62,8 +62,7 @@
                                     <field name="category"/>
                                     <field name="name"/>
                                     <field name="measurement"/>
-                                    <field name="result" widget="badge" decoration-success="result == 'pass'"
-                                           decoration-danger="result == 'fail'"/>
+                                    <field name="result" widget="selection_badge"/>
                                     <field name="note"/>
                                 </list>
                             </field>
